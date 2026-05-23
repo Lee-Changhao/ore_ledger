@@ -24,6 +24,10 @@ function App(): JSX.Element {
     try { return localStorage.getItem('ore_ledger_theme') || 'dark'; }
     catch { return 'dark'; }
   });
+  const [scheme, setScheme] = useState<string>(() => {
+    try { return localStorage.getItem('ore_ledger_scheme') || 'amber'; }
+    catch { return 'amber'; }
+  });
   const ledger = useLedger();
   const { lang, t } = useL();
 
@@ -32,6 +36,12 @@ function App(): JSX.Element {
     try { localStorage.setItem('ore_ledger_theme', theme); }
     catch { /* ignore */ }
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-scheme', scheme);
+    try { localStorage.setItem('ore_ledger_scheme', scheme); }
+    catch { /* ignore */ }
+  }, [scheme]);
 
   useEffect(() => {
     document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
@@ -44,6 +54,10 @@ function App(): JSX.Element {
 
   const toggleTheme = useCallback(() => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  }, []);
+
+  const handleSchemeChange = useCallback((s: string) => {
+    setScheme(s);
   }, []);
 
   const handleNavigate = useCallback((page: string, type?: string) => {
@@ -111,7 +125,7 @@ function App(): JSX.Element {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
-      <Sidebar activeNav={activeNav} onNavChange={(page: string) => handleNavigate(page)} onExport={handleExport} onImport={handleImport} onClear={handleClear} theme={theme} onToggleTheme={toggleTheme} />
+      <Sidebar activeNav={activeNav} onNavChange={(page: string) => handleNavigate(page)} onExport={handleExport} onImport={handleImport} onClear={handleClear} theme={theme} onToggleTheme={toggleTheme} scheme={scheme} onSchemeChange={handleSchemeChange} />
       <div style={{ marginLeft: 'var(--sidebar-w)', flex: 1, minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <TopBar title={pageTitle} cashBalance={ledger.summary.cash} />
         {renderPage()}

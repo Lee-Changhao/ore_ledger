@@ -226,6 +226,12 @@ const RESOURCES: Record<Lang, Record<string, string>> = {
     'cat.deep': 'Deep',
     'cat.nether': 'Nether',
 
+    'scheme.amber': 'Amber',
+    'scheme.emerald': 'Emerald',
+    'scheme.ocean': 'Ocean',
+    'scheme.rose': 'Rose',
+    'scheme.graphite': 'Graphite',
+
     'ore.shallow_coal': 'Coal',
     'ore.shallow_copper': 'Copper',
     'ore.shallow_iron': 'Iron',
@@ -467,6 +473,12 @@ const RESOURCES: Record<Lang, Record<string, string>> = {
     'cat.shallow': '浅层',
     'cat.deep': '深层',
     'cat.nether': '下界',
+
+    'scheme.amber': '琥珀',
+    'scheme.emerald': '翡翠',
+    'scheme.ocean': '海洋',
+    'scheme.rose': '玫瑰',
+    'scheme.graphite': '石墨',
 
     'ore.shallow_coal': '煤矿',
     'ore.shallow_copper': '铜矿',

@@ -7,7 +7,18 @@ import type { Ore, PortfolioEntryWithMeta, Transaction, TxType, LedgerSummary } 
 import { version } from '../package.json';
 import { useL } from './i18n';
 
+const SCHEME_DOTS: Record<string, string> = {
+  amber: '#d97706',
+  emerald: '#059669',
+  ocean: '#0284c7',
+  rose: '#e11d48',
+  graphite: '#6b7280',
+};
+function schemeColor(s: string): string { return SCHEME_DOTS[s] || '#d97706'; }
+
 /* --- Sidebar props --- */
+
+const SCHEMES = ['amber', 'emerald', 'ocean', 'rose', 'graphite'] as const;
 
 interface SidebarProps {
   activeNav: string;
@@ -17,9 +28,11 @@ interface SidebarProps {
   onClear: () => void;
   theme: string;
   onToggleTheme: () => void;
+  scheme: string;
+  onSchemeChange: (scheme: string) => void;
 }
 
-export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, theme, onToggleTheme }: SidebarProps): JSX.Element {
+export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, theme, onToggleTheme, scheme, onSchemeChange }: SidebarProps): JSX.Element {
   const { t, toggleLang, lang } = useL();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -168,6 +181,28 @@ export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, t
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border-sidebar)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-sidebar-muted)'; }}
           >{theme === 'dark' ? t('sidebar.light') : t('sidebar.dark')}</button>
         </div>
+      </div>
+
+      {/* Scheme picker */}
+      <div style={{
+        padding: '0 20px 12px',
+        display: 'flex', gap: 6, alignItems: 'center',
+      }}>
+        {SCHEMES.map(s => (
+          <button key={s} onClick={() => onSchemeChange(s)}
+            title={t('scheme.' + s)}
+            style={{
+              width: 18, height: 18, borderRadius: '50%',
+              border: scheme === s ? '2px solid var(--text-sidebar-active)' : '2px solid transparent',
+              cursor: 'pointer', padding: 0,
+              background: schemeColor(s),
+              transition: 'all var(--transition)',
+              opacity: scheme === s ? 1 : 0.65,
+            }}
+            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.opacity = '1'; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.opacity = scheme === s ? '1' : '0.65'; }}
+          />
+        ))}
       </div>
       <div style={{ display: 'flex', gap: 6 }}>
           <button onClick={handleImportClick} title={t('sidebar.importTitle')}
