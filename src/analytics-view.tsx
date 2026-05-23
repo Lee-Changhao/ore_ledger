@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import type { JSX } from 'react';
 import type { Transaction, PortfolioEntry } from './data';
 import { SectionCard, EmptyState, PageShell, PageHeader } from './components';
+import { useL } from './i18n';
 import {
   computeOreReturns,
   computeBalanceHistory,
@@ -25,16 +26,17 @@ interface AnalyticsViewProps {
   theme: string;
 }
 
-const DATE_RANGES = [
-  { label: 'All Time', value: 'all' },
-  { label: '1 Week', value: '7d' },
-  { label: '30 Days', value: '30d' },
-  { label: '90 Days', value: '90d' },
-  { label: 'This Year', value: 'year' },
-];
-
 export function AnalyticsView({ transactions, portfolio, theme }: AnalyticsViewProps): JSX.Element {
   const [dateRange, setDateRange] = useState('all');
+  const { t } = useL();
+
+  const DATE_RANGES = [
+    { label: t('analytics.allTime'), value: 'all' },
+    { label: t('analytics.week1'), value: '7d' },
+    { label: t('analytics.days30'), value: '30d' },
+    { label: t('analytics.days90'), value: '90d' },
+    { label: t('analytics.thisYear'), value: 'year' },
+  ];
 
   const { startDate, endDate } = useMemo(() => getDateRange(dateRange), [dateRange]);
 
@@ -63,9 +65,8 @@ export function AnalyticsView({ transactions, portfolio, theme }: AnalyticsViewP
 
   return (
     <PageShell>
-      <PageHeader title="Analytics" subtitle="Portfolio performance and ore return analysis" />
+      <PageHeader title={t('analytics.title')} subtitle={t('analytics.subtitle')} />
 
-      {/* Date Range Filter */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
         {DATE_RANGES.map(r => (
           <button
@@ -96,41 +97,36 @@ export function AnalyticsView({ transactions, portfolio, theme }: AnalyticsViewP
       {noTx ? (
         <EmptyState
           icon="▤"
-          title="No transactions"
-          message="Add some transactions to see analytics"
+          title={t('analytics.noTx')}
+          message={t('analytics.noTxMsg')}
         />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          {/* Net Worth Trend */}
-          <SectionCard title="Net Worth Trend">
+          <SectionCard title={t('analytics.netWorth')}>
             {balanceHistory.length > 1 ? (
               <NetWorthTrendChart data={balanceHistory} trendData={trendData} theme={theme} />
             ) : (
               <div style={{ height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                Not enough data points for a trend line
+                {t('analytics.noData')}
               </div>
             )}
           </SectionCard>
 
-          {/* Portfolio Composition */}
-          <SectionCard title="Portfolio Composition">
+          <SectionCard title={t('analytics.composition')}>
             <PortfolioCompositionChart data={composition} theme={theme} />
           </SectionCard>
 
-          {/* Ore Return Analysis */}
-          <SectionCard title="Ore Return Analysis">
+          <SectionCard title={t('analytics.oreReturn')}>
             <OreReturnChart data={oreReturns} theme={theme} />
           </SectionCard>
 
-          {/* Return Rate by Ore */}
-          <SectionCard title="Return Rate by Ore">
+          <SectionCard title={t('analytics.returnRate')}>
             <ReturnRateChart data={oreReturns} theme={theme} />
           </SectionCard>
 
-          {/* Ore Price Distribution */}
-          <SectionCard title="Ore Price Distribution (Buy vs Sell)">
+          <SectionCard title={t('analytics.priceDist')}>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 8 }}>
-              * Based on the selected date range
+              {t('analytics.basedOn')}
             </p>
             <PriceDistributionGridChart data={priceDist} theme={theme} />
           </SectionCard>

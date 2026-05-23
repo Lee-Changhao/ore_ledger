@@ -17,6 +17,7 @@ import {
   Legend,
 } from 'recharts';
 import type { OreReturnData, BalancePoint, CompositionItem, OrePriceDistribution } from './analytics';
+import { useL } from './i18n';
 
 const COLORS = {
   cash: '#3b82f6',
@@ -55,14 +56,15 @@ interface ChartThemeProps {
 interface TrendLine {
   key: string;
   label: string;
+  i18nKey: string;
   color: string;
 }
 
 const TREND_LINES: TrendLine[] = [
-  { key: 'netWorth', label: 'Net Worth', color: COLORS.netWorth },
-  { key: 'portfolioValue', label: 'Portfolio Value', color: COLORS.portfolioValue },
-  { key: 'cash', label: 'Cash Balance', color: COLORS.cash },
-  { key: 'cumulativePnl', label: 'Cumulative P&L', color: COLORS.cumulativePnl },
+  { key: 'netWorth', label: 'Net Worth', i18nKey: 'chart.netWorth', color: COLORS.netWorth },
+  { key: 'portfolioValue', label: 'Portfolio Value', i18nKey: 'chart.portfolioValue', color: COLORS.portfolioValue },
+  { key: 'cash', label: 'Cash Balance', i18nKey: 'chart.cashBalance', color: COLORS.cash },
+  { key: 'cumulativePnl', label: 'Cumulative P&L', i18nKey: 'chart.cumulativePnl', color: COLORS.cumulativePnl },
 ];
 
 function ToggleSwitch({ on, color }: { on: boolean; color: string }): JSX.Element {
@@ -84,6 +86,7 @@ interface NetWorthTrendChartProps extends ChartThemeProps {
 
 export function NetWorthTrendChart({ data, trendData, theme }: NetWorthTrendChartProps): JSX.Element {
   const c = chartColors(theme);
+  const { t } = useL();
   const [lineState, setLineState] = useState<Record<string, boolean>>(() => {
     try {
       const saved = localStorage.getItem('ore_ledger_chart_toggles');
@@ -134,7 +137,7 @@ export function NetWorthTrendChart({ data, trendData, theme }: NetWorthTrendChar
               fontWeight: lineState[line.key] ? 550 : 400,
               transition: 'color 150ms',
             }}>
-              {line.label}
+              {t(line.i18nKey)}
             </span>
           </div>
         ))}
@@ -156,16 +159,16 @@ export function NetWorthTrendChart({ data, trendData, theme }: NetWorthTrendChar
             formatter={(v: any) => (typeof v === "number" ? v.toFixed(1) : String(v))}
           />
           {lineState.netWorth && (
-            <Area type="monotone" dataKey="netWorth" stroke={COLORS.netWorth} fill="url(#nwGrad)" name="Net Worth" strokeWidth={2} dot={false} />
+            <Area type="monotone" dataKey="netWorth" stroke={COLORS.netWorth} fill="url(#nwGrad)" name={t('chart.netWorth')} strokeWidth={2} dot={false} />
           )}
           {lineState.portfolioValue && (
-            <Line type="monotone" dataKey="portfolioValue" stroke={COLORS.portfolioValue} name="Portfolio Value" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="portfolioValue" stroke={COLORS.portfolioValue} name={t('chart.portfolioValue')} strokeWidth={2} dot={false} />
           )}
           {lineState.cash && (
-            <Line type="monotone" dataKey="cash" stroke={COLORS.cash} name="Cash Balance" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="cash" stroke={COLORS.cash} name={t('chart.cashBalance')} strokeWidth={2} dot={false} />
           )}
           {lineState.cumulativePnl && (
-            <Line type="monotone" dataKey="cumulativePnl" stroke={COLORS.cumulativePnl} name="Cumulative P&L" strokeWidth={2} dot={false} strokeDasharray="4 3" />
+            <Line type="monotone" dataKey="cumulativePnl" stroke={COLORS.cumulativePnl} name={t('chart.cumulativePnl')} strokeWidth={2} dot={false} strokeDasharray="4 3" />
           )}
         </ComposedChart>
       </ResponsiveContainer>
@@ -216,6 +219,7 @@ export function PortfolioCompositionChart({ data, theme }: { data: CompositionIt
 
 export function OreReturnChart({ data, theme }: { data: OreReturnData[] } & ChartThemeProps): JSX.Element {
   const c = chartColors(theme);
+  const { t } = useL();
   if (data.length === 0) {
     return <EmptyChartMessage />;
   }
@@ -228,13 +232,13 @@ export function OreReturnChart({ data, theme }: { data: OreReturnData[] } & Char
         <Tooltip
           contentStyle={{ background: c.tooltipBg, border: `1px solid ${c.tooltipBorder}`, borderRadius: 8, fontSize: 13 }}
           formatter={(v: any, name: any) => {
-            const label = name === 'realizedPnl' ? 'Realized P&L' : 'Unrealized P&L';
+            const label = name === 'realizedPnl' ? t('chart.realizedPnl') : t('chart.unrealizedPnl');
             return [typeof v === 'number' ? v.toFixed(1) : String(v), label];
           }}
         />
         <Legend />
-        <Bar dataKey="realizedPnl" name="Realized P&L" stackId="a" fill={COLORS.realized} />
-        <Bar dataKey="unrealizedPnl" name="Unrealized P&L" stackId="a" fill={COLORS.unrealized} />
+        <Bar dataKey="realizedPnl" name={t('chart.realizedPnl')} stackId="a" fill={COLORS.realized} />
+        <Bar dataKey="unrealizedPnl" name={t('chart.unrealizedPnl')} stackId="a" fill={COLORS.unrealized} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -244,6 +248,7 @@ export function OreReturnChart({ data, theme }: { data: OreReturnData[] } & Char
 
 export function ReturnRateChart({ data, theme }: { data: OreReturnData[] } & ChartThemeProps): JSX.Element {
   const c = chartColors(theme);
+  const { t } = useL();
   const sorted = [...data].filter(d => d.totalCostInvested > 0).sort((a, b) => b.returnRate - a.returnRate);
   if (sorted.length === 0) {
     return <EmptyChartMessage />;
@@ -259,7 +264,7 @@ export function ReturnRateChart({ data, theme }: { data: OreReturnData[] } & Cha
           formatter={(v: any, name: any) => [typeof v === "number" ? v.toFixed(1) : String(v), name]}
         />
         <Legend />
-        <Bar dataKey="returnRate" name="Return Rate" minPointSize={2}>
+        <Bar dataKey="returnRate" name={t('chart.returnRate')} minPointSize={2}>
           {sorted.map((entry, i) => (
             <Cell key={i} fill={entry.returnRate >= 0 ? COLORS.unrealized : COLORS.negative} />
           ))}
@@ -283,6 +288,7 @@ function fmt(v: number): string {
 function MiniBoxPlot({ data, theme }: { data: OrePriceDistribution; theme: string }): JSX.Element {
   const { oreName, buy, sell } = data;
   const c = chartColors(theme);
+  const { t } = useL();
 
   const calcScale = (stats: typeof buy) => {
     if (!stats) return null;
@@ -361,7 +367,7 @@ function MiniBoxPlot({ data, theme }: { data: OrePriceDistribution; theme: strin
         </div>
         {d.buyMin != null && (
           <div>
-            <span style={{ fontWeight: 600, color: BUY_COLOR }}>Buy</span>{' '}
+            <span style={{ fontWeight: 600, color: BUY_COLOR }}>{t('chart.buy')}</span>{' '}
             <span style={{ color: c.text }}>
               Min {fmt(d.buyMin)} Q1 {fmt(d.buyQ1)} Med {fmt(d.buyMedian)} Q3 {fmt(d.buyQ3)} Max {fmt(d.buyMax)} n={d.buyCount}
             </span>
@@ -369,7 +375,7 @@ function MiniBoxPlot({ data, theme }: { data: OrePriceDistribution; theme: strin
         )}
         {d.sellMin != null && (
           <div>
-            <span style={{ fontWeight: 600, color: SELL_COLOR }}>Sell</span>{' '}
+            <span style={{ fontWeight: 600, color: SELL_COLOR }}>{t('chart.sell')}</span>{' '}
             <span style={{ color: c.text }}>
               Min {fmt(d.sellMin)} Q1 {fmt(d.sellQ1)} Med {fmt(d.sellMedian)} Q3 {fmt(d.sellQ3)} Max {fmt(d.sellMax)} n={d.sellCount}
             </span>
@@ -409,8 +415,8 @@ function MiniBoxPlot({ data, theme }: { data: OrePriceDistribution; theme: strin
         </BarChart>
       </ResponsiveContainer>
       <div style={{ display: 'flex', justifyContent: 'center', gap: 20, fontSize: 10, color: c.text }}>
-        {buy && <div><span style={{ color: BUY_COLOR, fontWeight: 600 }}>Buy</span> n={buy.count}</div>}
-        {sell && <div><span style={{ color: SELL_COLOR, fontWeight: 600 }}>Sell</span> n={sell.count}</div>}
+        {buy && <div><span style={{ color: BUY_COLOR, fontWeight: 600 }}>{t('chart.buy')}</span> n={buy.count}</div>}
+        {sell && <div><span style={{ color: SELL_COLOR, fontWeight: 600 }}>{t('chart.sell')}</span> n={sell.count}</div>}
       </div>
     </div>
   );
@@ -446,6 +452,7 @@ export function PriceDistributionGridChart({ data, theme }: { data: OrePriceDist
 /* ─── Empty State ─── */
 
 function EmptyChartMessage(): JSX.Element {
+  const { t } = useL();
   return (
     <div style={{
       height: 200,
@@ -455,7 +462,7 @@ function EmptyChartMessage(): JSX.Element {
       color: 'var(--text-muted)',
       fontSize: '0.9rem',
     }}>
-      No data available yet
+      {t('chart.noData')}
     </div>
   );
 }

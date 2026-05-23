@@ -6,6 +6,8 @@ import { ORES } from './data';
 import type { Ore, TxType, PortfolioEntry, Transaction } from './data';
 import { DashboardView, TransactionsView, PortfolioView, NewEntryView } from './components';
 import { AnalyticsView } from './analytics-view';
+import { useL } from './i18n';
+import type { TFunction } from './i18n';
 
 /* ========================================
    DASHBOARD PAGE
@@ -64,10 +66,12 @@ class TransactionsPageController {
   private ledger!: LedgerController;
   private onNavigate!: (page: string, type?: string) => void;
   private notify!: () => void;
+  private t!: TFunction;
   filterType: string = 'all';
 
-  init(notify: () => void): void {
+  init(notify: () => void, t: TFunction): void {
     this.notify = notify;
+    this.t = t;
   }
 
   update(ledger: LedgerController, onNavigate: (page: string, type?: string) => void): void {
@@ -92,13 +96,14 @@ class TransactionsPageController {
 }
 
 export function TransactionsPage({ ledger, onNavigate, onEditTransaction }: TransactionsPageProps): JSX.Element {
+  const { t } = useL();
   const [, forceUpdate] = useState(0);
   const notify = useCallback(() => forceUpdate(n => n + 1), []);
 
   const ctrl = useRef<TransactionsPageController>(null);
   if (!ctrl.current) {
     ctrl.current = new TransactionsPageController();
-    ctrl.current.init(notify);
+    ctrl.current.init(notify, t);
   }
   ctrl.current.update(ledger, onNavigate);
 
@@ -127,12 +132,14 @@ class PortfolioPageController {
   private ledger!: LedgerController;
   private toast!: ToastFn;
   private notify!: () => void;
+  private t!: TFunction;
   editOreId: string | null = null;
   editValue: string = '';
 
-  init(toast: ToastFn, notify: () => void): void {
+  init(toast: ToastFn, notify: () => void, t: TFunction): void {
     this.toast = toast;
     this.notify = notify;
+    this.t = t;
   }
 
   update(ledger: LedgerController): void {
@@ -156,13 +163,13 @@ class PortfolioPageController {
   confirmEdit(oreId: string): void {
     const newQty = parseInt(this.editValue, 10);
     if (!newQty || newQty < 0) {
-      this.toast('Invalid quantity', 'error');
+      this.toast(this.t('error.invalidQty'), 'error');
       return;
     }
     if (this.ledger.adjustQuantity(oreId, newQty)) {
-      this.toast('Inventory updated', 'success');
+      this.toast(this.t('toast.inventoryUpdated'), 'success');
     } else {
-      this.toast('No change — quantity must be lower than current', 'error');
+      this.toast(this.t('error.noChange'), 'error');
     }
     this.editOreId = null;
     this.editValue = '';
@@ -177,6 +184,7 @@ class PortfolioPageController {
 }
 
 export function PortfolioPage({ ledger }: PortfolioPageProps): JSX.Element {
+  const { t } = useL();
   const toast = useToast();
   const [, forceUpdate] = useState(0);
   const notify = useCallback(() => forceUpdate(n => n + 1), []);
@@ -184,7 +192,7 @@ export function PortfolioPage({ ledger }: PortfolioPageProps): JSX.Element {
   const ctrl = useRef<PortfolioPageController>(null);
   if (!ctrl.current) {
     ctrl.current = new PortfolioPageController();
-    ctrl.current.init(toast, notify);
+    ctrl.current.init(toast, notify, t);
   }
   ctrl.current.update(ledger);
 
@@ -220,6 +228,7 @@ class NewEntryPageController {
   private onNavigate!: (page: string, type?: string) => void;
   private toast!: ToastFn;
   private notify!: () => void;
+  private t!: TFunction;
   private editTxId: string | null = null;
   private _loadedEditTxId: string | null = null;
 
@@ -241,9 +250,10 @@ class NewEntryPageController {
     this.date = new Date().toISOString().split('T')[0];
   }
 
-  init(toast: ToastFn, notify: () => void): void {
+  init(toast: ToastFn, notify: () => void, t: TFunction): void {
     this.toast = toast;
     this.notify = notify;
+    this.t = t;
   }
 
   update(ledger: LedgerController, onNavigate: (page: string, type?: string) => void, preselectedType?: TxType, editTx?: Transaction): void {
@@ -360,7 +370,7 @@ class NewEntryPageController {
   handleSubmit(): void {
     this.formError = '';
 
-    if (!this.date) { this.formError = 'Date is required'; this.notify(); return; }
+    if (!this.date) { this.formError = this.t('error.dateRequired'); this.notify(); return; }
 
     const q = parseInt(this.quantity, 10);
     const tp = parseFloat(this.totalPrice);
@@ -374,9 +384,9 @@ class NewEntryPageController {
     }
 
     if (this.txType === 'buy' || this.txType === 'sell') {
-      if (!this.oreId) { this.formError = 'Please select an ore'; this.notify(); return; }
-      if (!q || q <= 0) { this.formError = 'Quantity must be greater than 0'; this.notify(); return; }
-      if (!tp || tp <= 0) { this.formError = 'Total price must be greater than 0'; this.notify(); return; }
+      if (!this.oreId) { this.formError = this.t('error.selectOre'); this.notify(); return; }
+      if (!q || q <= 0) { this.formError = this.t('error.qtyPositive'); this.notify(); return; }
+      if (!tp || tp <= 0) { this.formError = this.t('error.pricePositive'); this.notify(); return; }
 
       if (this.txType === 'sell' && this.saleSource === 'portfolio') {
         const holding = this.ledger.getOreHolding(this.oreId);
@@ -397,7 +407,7 @@ class NewEntryPageController {
               source: 'portfolio' as const,
             };
             if (this.ledger.addTransaction(txPortfolio) === false) {
-              this.formError = 'Failed to record portfolio sale';
+              this.formError = this.t('error.failedSale');
               this.notify();
               return;
             }
@@ -414,7 +424,7 @@ class NewEntryPageController {
           };
           this.ledger.addTransaction(txMined);
 
-          this.toast(wasEditing ? 'Transaction updated' : `Sold ${portfolioQty} from portfolio + ${minedQty} from mining`, 'success');
+          this.toast(wasEditing ? this.t('toast.txUpdated') : this.t('toast.soldMixed', { portfolioQty, minedQty }), 'success');
           this._resetForm();
           this.notify();
           setTimeout(() => this.onNavigate('transactions'), 1000);
@@ -422,11 +432,11 @@ class NewEntryPageController {
         }
       }
     } else if (this.txType === 'expense') {
-      if (!this.description.trim()) { this.formError = 'Description is required'; this.notify(); return; }
-      if (!ep || ep <= 0) { this.formError = 'Amount must be greater than 0'; this.notify(); return; }
+      if (!this.description.trim()) { this.formError = this.t('error.descRequired'); this.notify(); return; }
+      if (!ep || ep <= 0) { this.formError = this.t('error.amountPositive'); this.notify(); return; }
     } else if (this.txType === 'balance_adjust') {
       const nb = parseFloat(this.newBalance);
-      if (isNaN(nb) || nb < 0) { this.formError = 'Please enter a valid cash balance'; this.notify(); return; }
+      if (isNaN(nb) || nb < 0) { this.formError = this.t('error.validBalance'); this.notify(); return; }
     }
 
     const unitP = tp > 0 ? tp / q : 0;
@@ -452,12 +462,12 @@ class NewEntryPageController {
     };
 
     if (this.ledger.addTransaction(tx) === false) {
-      this.formError = 'Failed to record transaction. Check portfolio holdings.';
+      this.formError = this.t('error.failedTx');
       this.notify();
       return;
     }
 
-    this.toast(wasEditing ? 'Transaction updated' : 'Transaction recorded successfully', 'success');
+    this.toast(wasEditing ? this.t('toast.txUpdated') : this.t('toast.txRecorded'), 'success');
     this._resetForm();
     this.notify();
     setTimeout(() => this.onNavigate('transactions'), 1000);
@@ -524,6 +534,7 @@ export function AnalyticsPage({ ledger, theme }: AnalyticsPageProps): JSX.Elemen
 }
 
 export function NewEntryPage({ ledger, preselectedType, onNavigate, editTxId }: NewEntryPageProps): JSX.Element {
+  const { t } = useL();
   const toast = useToast();
   const [, forceUpdate] = useState(0);
   const notify = useCallback(() => forceUpdate(n => n + 1), []);
@@ -531,7 +542,7 @@ export function NewEntryPage({ ledger, preselectedType, onNavigate, editTxId }: 
   const ctrl = useRef<NewEntryPageController>(null);
   if (!ctrl.current) {
     ctrl.current = new NewEntryPageController();
-    ctrl.current.init(toast, notify);
+    ctrl.current.init(toast, notify, t);
   }
 
   const editTx = editTxId ? ledger.transactions.find(t => t.id === editTxId) : undefined;

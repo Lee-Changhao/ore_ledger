@@ -5,6 +5,7 @@ import type { NavItem, OreCostAnalysis } from './utils';
 import { ORES } from './data';
 import type { Ore, PortfolioEntryWithMeta, Transaction, TxType, LedgerSummary } from './data';
 import { version } from '../package.json';
+import { useL } from './i18n';
 
 /* --- Sidebar props --- */
 
@@ -19,6 +20,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, theme, onToggleTheme }: SidebarProps): JSX.Element {
+  const { t, toggleLang, lang } = useL();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImportClick = () => {
@@ -59,14 +61,14 @@ export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, t
           color: 'var(--text-sidebar-active)',
           letterSpacing: '-0.01em',
           lineHeight: 1.2,
-        }}>Ore Ledger</div>
+        }}>{t('brand.title')}</div>
         <div className="sidebar-label" style={{
           fontSize: '0.7rem',
           color: 'var(--text-sidebar-muted)',
           fontWeight: 400,
           marginTop: 4,
           letterSpacing: '0.02em',
-        }}>Minecraft Stock Tracker</div>
+        }}>{t('brand.subtitle')}</div>
       </div>
 
       {/* Nav */}
@@ -110,7 +112,7 @@ export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, t
               color: activeNav === item.id ? 'var(--accent)' : 'var(--text-sidebar)',
               flexShrink: 0,
             }}>{item.icon}</span>
-            <span className="sidebar-label" style={{ fontSize: '0.95rem', fontWeight: 520 }}>{item.label}</span>
+            <span className="sidebar-label" style={{ fontSize: '0.95rem', fontWeight: 520 }}>{t('nav.' + item.id)}</span>
           </button>
         ))}
       </nav>
@@ -127,7 +129,7 @@ export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, t
           letterSpacing: '0.03em',
           marginBottom: 8,
         }}>
-          <span>Ore Ledger v{version}</span>
+          <span>{t('brand.title')} v{version}</span>
           <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
             <a href="https://github.com/funny233-github/ore_ledger" target="_blank" rel="noopener noreferrer"
               title="GitHub repository"
@@ -142,7 +144,18 @@ export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, t
               }}
               onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--accent)'; (e.currentTarget as HTMLElement).style.color = 'var(--accent-light)'; }}
               onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--border-sidebar)'; (e.currentTarget as HTMLElement).style.color = 'var(--text-sidebar-muted)'; }}
-            >GitHub</a>
+            >{t('sidebar.github')}</a>
+            <button onClick={toggleLang} title={t('sidebar.langTitle')}
+              style={{
+                background: 'none', border: '1px solid var(--border-sidebar)',
+                cursor: 'pointer', padding: '3px 8px',
+                fontSize: '0.7rem', color: 'var(--text-sidebar-muted)',
+                fontFamily: 'inherit', borderRadius: 'var(--radius-sm)',
+                transition: 'all var(--transition)',
+              }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--accent)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--accent-light)'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border-sidebar)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-sidebar-muted)'; }}
+            >{t('sidebar.toggleLang')}</button>
             <button onClick={onToggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             style={{
               background: 'none', border: '1px solid var(--border-sidebar)',
@@ -153,11 +166,11 @@ export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, t
             }}
             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--accent)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--accent-light)'; }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border-sidebar)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-sidebar-muted)'; }}
-          >{theme === 'dark' ? '☀ Light' : '☾ Dark'}</button>
+          >{theme === 'dark' ? t('sidebar.light') : t('sidebar.dark')}</button>
         </div>
       </div>
       <div style={{ display: 'flex', gap: 6 }}>
-          <button onClick={handleImportClick} title="Import data from JSON"
+          <button onClick={handleImportClick} title={t('sidebar.importTitle')}
             style={{
               flex: 1, padding: '6px 10px',
               borderRadius: 'var(--radius-sm)',
@@ -169,10 +182,10 @@ export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, t
             }}
             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--accent)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--accent-light)'; }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border-sidebar)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-sidebar-muted)'; }}
-          >Import</button>
+          >{t('sidebar.import')}</button>
           <input ref={fileInputRef} type="file" accept=".json" onChange={handleFileChange}
             style={{ display: 'none' }} />
-          <button onClick={onExport} title="Export data as JSON"
+          <button onClick={onExport} title={t('sidebar.exportTitle')}
             style={{
               flex: 1, padding: '6px 10px',
               borderRadius: 'var(--radius-sm)',
@@ -184,8 +197,8 @@ export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, t
             }}
             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--accent)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--accent-light)'; }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border-sidebar)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-sidebar-muted)'; }}
-          >Export</button>
-          <button onClick={onClear} title="Clear all data"
+          >{t('sidebar.export')}</button>
+          <button onClick={onClear} title={t('sidebar.clearTitle')}
             style={{
               flex: 1, padding: '6px 10px',
               borderRadius: 'var(--radius-sm)',
@@ -197,7 +210,7 @@ export function Sidebar({ activeNav, onNavChange, onExport, onImport, onClear, t
             }}
             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--red)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--red)'; }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border-sidebar)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-sidebar-muted)'; }}
-          >Clear</button>
+          >{t('sidebar.clear')}</button>
         </div>
       </div>
     </aside>
@@ -212,6 +225,7 @@ interface TopBarProps {
 }
 
 export function TopBar({ title, cashBalance }: TopBarProps): JSX.Element {
+  const { t } = useL();
   return (
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -239,7 +253,7 @@ export function TopBar({ title, cashBalance }: TopBarProps): JSX.Element {
           fontWeight: 560, fontSize: '0.8rem',
           color: 'var(--text-muted)',
           textTransform: 'uppercase', letterSpacing: '0.06em',
-        }}>Cash</span>
+        }}>{t('topbar.cash')}</span>
         <span style={{ fontSize: '1.1rem', fontWeight: 660 }}>{formatCurrencyFull(cashBalance)}</span>
       </div>
     </div>
@@ -305,7 +319,7 @@ export const TX_VISUAL: Record<string, { icon: string; cls: string; color: strin
 
 export const TX_BG: Record<string, string> = { buy: 'var(--green-bg)', sell: 'var(--blue-bg)', mine_sell: 'var(--amber-bg)', expense: 'var(--red-bg)', balance_adjust: 'var(--accent-glow)', write_off: 'var(--red-bg)' };
 
-export const TX_LABEL: Record<string, string> = { buy: 'Buy', sell: 'Sell', mine_sell: 'Mine Sale', expense: 'Expense', balance_adjust: 'Adjust', write_off: 'Write-off' };
+export const TX_LABEL: Record<string, string> = {};
 
 interface TransactionItemProps {
   tx: Transaction;
@@ -316,9 +330,10 @@ interface TransactionItemProps {
 }
 
 export function TransactionItem({ tx, onEdit, onDelete, showDelete, isLatest }: TransactionItemProps): JSX.Element {
+  const { t } = useL();
   const vis = TX_VISUAL[tx.type] || TX_VISUAL.buy;
   const bg = TX_BG[tx.type] || TX_BG.buy;
-  const label = TX_LABEL[tx.type] || tx.type;
+  const label = t('txType.' + tx.type);
   const isNegative = tx.totalAmount < 0;
   const displayAmount = tx.type === 'balance_adjust'
     ? (tx.adjustment! >= 0 ? `+${formatCurrencyFull(tx.adjustment)}` : formatCurrencyFull(tx.adjustment))
@@ -327,20 +342,20 @@ export function TransactionItem({ tx, onEdit, onDelete, showDelete, isLatest }: 
       : (isNegative ? `-${formatCurrencyFull(Math.abs(tx.totalAmount))}` : `+${formatCurrencyFull(tx.totalAmount)}`);
   const isPositiveAmount = tx.type === 'balance_adjust' ? (tx.adjustment || 0) >= 0 : tx.type === 'write_off' ? false : !isNegative;
 
-  let name = tx.description || tx.asset || label;
+  let name = tx.description || (tx.asset ? t('ore.' + tx.asset) : '') || label;
   let metaParts: string[] = [`${label}`];
   if (tx.quantity) metaParts.push(`${tx.quantity}x`);
   metaParts.push(formatDate(tx.date));
   if (tx.note) metaParts.push(`· ${tx.note}`);
   if (tx.type === 'sell') {
     if (tx.source === 'mined') {
-      metaParts.push(`· Mined · +${formatCurrencyFull(tx.profit!)}`);
+      metaParts.push(`· ${t('newEntry.miningIncome')} · +${formatCurrencyFull(tx.profit!)}`);
     } else if (tx.profit !== undefined) {
       metaParts.push(`· P&L: ${tx.profit >= 0 ? '+' : ''}${formatCurrencyFull(tx.profit)}`);
     }
   }
   if (tx.type === 'write_off' && tx.lossAmount) {
-    metaParts.push(`· Lost: ${formatCurrencyFull(tx.lossAmount)}`);
+    metaParts.push(`· ${t('newEntry.lost')}: ${formatCurrencyFull(tx.lossAmount)}`);
   }
 
   return (
@@ -372,7 +387,7 @@ export function TransactionItem({ tx, onEdit, onDelete, showDelete, isLatest }: 
         color: isPositiveAmount ? 'var(--green)' : 'var(--red)',
       }}>{displayAmount}</div>
       {isLatest && onEdit && (
-        <button onClick={(e) => { e.stopPropagation(); onEdit(tx.id); }} title="Edit transaction"
+        <button onClick={(e) => { e.stopPropagation(); onEdit(tx.id); }} title={t('newEntry.editTx')}
           style={{
             background: 'none', border: 'none', cursor: 'pointer',
             padding: '4px 8px', borderRadius: 'var(--radius-sm)',
@@ -385,7 +400,7 @@ export function TransactionItem({ tx, onEdit, onDelete, showDelete, isLatest }: 
         >✎</button>
       )}
       {isLatest && onDelete && (
-        <button onClick={(e) => { e.stopPropagation(); onDelete(tx.id); }} title="Delete transaction"
+        <button onClick={(e) => { e.stopPropagation(); onDelete(tx.id); }} title={t('newEntry.deleteTx')}
           style={{
             background: 'none', border: 'none', cursor: 'pointer',
             padding: '4px 8px', borderRadius: 'var(--radius-sm)',
@@ -620,13 +635,14 @@ interface OreSelectorProps {
 }
 
 export function OreSelector({ txType, saleSource, oreId, availableOres, groupedOres, currentHolding, costAnalysis, onOreIdChange, formatCurrencyFull: fmt }: OreSelectorProps): JSX.Element {
+  const { t } = useL();
   return (
     <div>
       <label style={{
         display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)',
         fontWeight: 530, marginBottom: 6,
       }}>
-        Ore {txType === 'sell' ? (saleSource === 'mined' ? '' : '(owned only)') : ''}
+        {t('newEntry.ore')} {txType === 'sell' ? (saleSource === 'mined' ? '' : `(${t('newEntry.ownedOnly')})`) : ''}
       </label>
       {txType === 'sell' && saleSource === 'portfolio' && availableOres.length === 0 ? (
         <div style={{
@@ -636,7 +652,7 @@ export function OreSelector({ txType, saleSource, oreId, availableOres, groupedO
           fontSize: '0.82rem', color: 'var(--text-muted)',
           textAlign: 'center', border: '1px dashed var(--border)',
         }}>
-          No ores in portfolio. Buy some ores first before selling.
+          {t('newEntry.noOresInPortfolio')}
         </div>
       ) : (
         <select value={oreId} onChange={e => onOreIdChange(e.target.value)} style={{
@@ -646,12 +662,12 @@ export function OreSelector({ txType, saleSource, oreId, availableOres, groupedO
           outline: 'none', cursor: 'pointer',
           fontFamily: "'Instrument Sans', sans-serif",
         }}>
-          <option value="">Select an ore...</option>
+          <option value="">{t('newEntry.selectOre')}</option>
           {(['shallow', 'deep', 'nether'] as const).map(cat =>
             groupedOres[cat] && groupedOres[cat].length > 0 ? (
-              <optgroup key={cat} label={`${CATEGORY_ICONS[cat]} ${CATEGORY_LABELS[cat]}`}>
+              <optgroup key={cat} label={`${CATEGORY_ICONS[cat]} ${t('cat.' + cat)}`}>
                 {groupedOres[cat].map(o => (
-                  <option key={o.id} value={o.id}>{o.name}</option>
+                  <option key={o.id} value={o.id}>{t('ore.' + o.id)}</option>
                 ))}
               </optgroup>
             ) : null
@@ -660,18 +676,18 @@ export function OreSelector({ txType, saleSource, oreId, availableOres, groupedO
       )}
       {txType === 'sell' && oreId && saleSource === 'portfolio' && (
         <div style={{ marginTop: 6, fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.7 }}>
-          <div>Holding: {currentHolding.quantity} units &middot; Avg cost: {fmt(currentHolding.avgCost)}</div>
+          <div>{t('newEntry.holding')}: {currentHolding.quantity} {t('newEntry.units')} &middot; {t('newEntry.avgCost')}: {fmt(currentHolding.avgCost)}</div>
           {costAnalysis.count > 0 && (
             <div>
-              {costAnalysis.count} buy{costAnalysis.count > 1 ? 's' : ''} &middot; Range: {fmt(costAnalysis.minPrice)} ~ {fmt(costAnalysis.maxPrice)}
-              &middot; Latest buy: {fmt(costAnalysis.latestPrice)}
+              {costAnalysis.count} {t('newEntry.buy')}{costAnalysis.count > 1 ? 's' : ''} &middot; {t('newEntry.range')}: {fmt(costAnalysis.minPrice)} ~ {fmt(costAnalysis.maxPrice)}
+              &middot; {t('newEntry.latestBuy')}: {fmt(costAnalysis.latestPrice)}
             </div>
           )}
         </div>
       )}
       {txType === 'sell' && saleSource === 'mined' && (
         <div style={{ marginTop: 6, fontSize: '0.75rem', color: 'var(--amber)' }}>
-          Mined ore sale &mdash; full amount is mining income
+          {t('newEntry.minedOreSale')}
         </div>
       )}
     </div>
@@ -693,14 +709,16 @@ interface HoldingsTableProps {
 }
 
 export function HoldingsTable({ portfolio, getAnalysis, editOreId, editValue, onStartEdit, onConfirmEdit, onCancelEdit, onEditValueChange, formatCurrencyFull: fmt }: HoldingsTableProps): JSX.Element {
+  const { t } = useL();
+  const HEADERS = [t('table.ore'), t('table.qty'), t('table.avgCost'), t('table.buys'), t('table.costRange'), t('table.vsLatest')];
   return (
     <div style={{ overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
-            {['Ore', 'Qty', 'Avg Cost', 'Buys', 'Cost Range', 'vs Latest'].map(h => (
+            {HEADERS.map(h => (
               <th key={h} style={{
-                textAlign: h === 'Ore' ? 'left' : 'right',
+                textAlign: h === t('table.ore') ? 'left' : 'right',
                 fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.06em',
                 color: 'var(--text-muted)', fontWeight: 650,
                 padding: '12px 16px',
@@ -718,7 +736,7 @@ export function HoldingsTable({ portfolio, getAnalysis, editOreId, editValue, on
               : '-';
             return (
               <tr key={p.id}>
-                <td style={{ padding: '12px 16px', fontSize: '1rem', fontWeight: 620, borderBottom: '1px solid var(--border-light)' }}>{p.name}</td>
+                <td style={{ padding: '12px 16px', fontSize: '1rem', fontWeight: 620, borderBottom: '1px solid var(--border-light)' }}>{t('ore.' + p.id)}</td>
                 <td style={{ padding: '12px 16px', fontSize: '1rem', fontFamily: "'JetBrains Mono', monospace", fontWeight: 580, textAlign: 'right', borderBottom: '1px solid var(--border-light)', cursor: 'pointer' }}
                   onClick={() => onStartEdit(p.id, p.quantity)}
                 >
@@ -771,6 +789,7 @@ export function HoldingsTable({ portfolio, getAnalysis, editOreId, editValue, on
 /* --- Ore Reference --- */
 
 export function OreReference(): JSX.Element {
+  const { t } = useL();
   return (
     <div style={{ fontSize: '0.82rem' }}>
       {(['shallow', 'deep', 'nether'] as const).map(cat => (
@@ -780,10 +799,10 @@ export function OreReference(): JSX.Element {
             textTransform: 'uppercase', letterSpacing: '0.05em',
             color: 'var(--text-muted)', marginBottom: 4,
           }}>
-            {CATEGORY_ICONS[cat]} {CATEGORY_LABELS[cat]}
+            {CATEGORY_ICONS[cat]} {t('cat.' + cat)}
           </div>
           {ORES.filter(o => o.category === cat).map(o => (
-            <div key={o.id} style={{ padding: '2px 0', color: 'var(--text-secondary)', fontSize: '0.95rem' }}>{o.name}</div>
+            <div key={o.id} style={{ padding: '2px 0', color: 'var(--text-secondary)', fontSize: '0.95rem' }}>{t('ore.' + o.id)}</div>
           ))}
         </div>
       ))}
@@ -805,9 +824,10 @@ interface DashboardViewProps {
 }
 
 export function DashboardView({ summary, recentTransactions, onNavigate, deleteTransaction, onEditTransaction, isLatestTx }: DashboardViewProps): JSX.Element {
+  const { t } = useL();
   return (
     <PageShell>
-      <PageHeader title="Dashboard" subtitle="Overview of your ore stock market activity" />
+      <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
 
       <div style={{
         display: 'grid',
@@ -815,22 +835,22 @@ export function DashboardView({ summary, recentTransactions, onNavigate, deleteT
         gap: 'var(--space-md)',
         marginBottom: 28,
       }}>
-        <SummaryCard label="Cash Balance" value={formatCurrencyFull(summary.cash)} sub="Available funds" />
-        <SummaryCard label="Speculative P&L" value={`${summary.speculativeProfit >= 0 ? '+' : ''}${formatCurrencyFull(summary.speculativeProfit)}`} typeVariant={summary.speculativeProfit >= 0 ? 'positive' : 'negative'} sub="Gains from trading" />
-        <SummaryCard label="Mining Income" value={`+${formatCurrencyFull(summary.miningIncome)}`} typeVariant="positive" sub="From selling mined ores" />
-        <SummaryCard label="Portfolio Value" value={formatCurrencyFull(summary.portfolioValue)} sub={`${summary.totalHoldings} items across ores`} />
+        <SummaryCard label={t('dashboard.cashBalance')} value={formatCurrencyFull(summary.cash)} sub={t('dashboard.availableFunds')} />
+        <SummaryCard label={t('dashboard.speculativePL')} value={`${summary.speculativeProfit >= 0 ? '+' : ''}${formatCurrencyFull(summary.speculativeProfit)}`} typeVariant={summary.speculativeProfit >= 0 ? 'positive' : 'negative'} sub={t('dashboard.gainsFromTrading')} />
+        <SummaryCard label={t('dashboard.miningIncome')} value={`+${formatCurrencyFull(summary.miningIncome)}`} typeVariant="positive" sub={t('dashboard.fromSellingMined')} />
+        <SummaryCard label={t('dashboard.portfolioValue')} value={formatCurrencyFull(summary.portfolioValue)} sub={t('dashboard.itemsAcrossOres', { count: summary.totalHoldings })} />
       </div>
 
       <div style={{
         display: 'flex', gap: 8, marginBottom: 28, flexWrap: 'wrap',
       }}>
-        <QuickActionBtn icon="↓" label="Buy Ore" color="var(--green)" onClick={() => onNavigate('new-entry', 'buy')} />
-        <QuickActionBtn icon="↑" label="Sell Ore" color="var(--blue)" onClick={() => onNavigate('new-entry', 'sell')} />
-        <QuickActionBtn icon="✕" label="Expense" color="var(--red)" onClick={() => onNavigate('new-entry', 'expense')} />
-        <QuickActionBtn icon="⟳" label="Adjust" color="var(--accent)" onClick={() => onNavigate('new-entry', 'balance_adjust')} />
+        <QuickActionBtn icon="↓" label={t('dashboard.buyOre')} color="var(--green)" onClick={() => onNavigate('new-entry', 'buy')} />
+        <QuickActionBtn icon="↑" label={t('dashboard.sellOre')} color="var(--blue)" onClick={() => onNavigate('new-entry', 'sell')} />
+        <QuickActionBtn icon="✕" label={t('dashboard.expense')} color="var(--red)" onClick={() => onNavigate('new-entry', 'expense')} />
+        <QuickActionBtn icon="⟳" label={t('dashboard.adjust')} color="var(--accent)" onClick={() => onNavigate('new-entry', 'balance_adjust')} />
       </div>
 
-      <SectionCard title="Recent Transactions" headerRight={
+      <SectionCard title={t('dashboard.recentTransactions')} headerRight={
         <button onClick={() => onNavigate('transactions')} style={{
           padding: '6px 14px', borderRadius: 'var(--radius-sm)',
           background: 'none', border: '1px solid var(--border)', cursor: 'pointer',
@@ -839,10 +859,10 @@ export function DashboardView({ summary, recentTransactions, onNavigate, deleteT
         }}
           onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--accent)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--accent)'; }}
           onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)'; }}
-        >View All</button>
+        >{t('dashboard.viewAll')}</button>
       }>
         {recentTransactions.length === 0 ? (
-          <EmptyState icon="O" iconStyle={{ fontSize: '2rem', opacity: 0.25 }} title="No transactions yet" message="Record your first transaction to get started" messageStyle={{ fontWeight: 520 }} />
+          <EmptyState icon="O" iconStyle={{ fontSize: '2rem', opacity: 0.25 }} title={t('dashboard.noTransactions')} message={t('dashboard.noTransactionsMsg')} messageStyle={{ fontWeight: 520 }} />
         ) : (
           <div>{recentTransactions.map(tx => (
             <TransactionItem key={tx.id} tx={tx} onEdit={onEditTransaction} onDelete={deleteTransaction} showDelete={true} isLatest={isLatestTx?.(tx.id) ?? false} />
@@ -868,18 +888,19 @@ interface TransactionsViewProps {
 }
 
 export function TransactionsView({ filtered, filterType, onFilterTypeChange, onNavigate, deleteTransaction, onEditTransaction, isLatestTx }: TransactionsViewProps): JSX.Element {
+  const { t } = useL();
   return (
     <PageShell>
-      <PageHeader title="Transactions" subtitle="Complete history of all your financial activities" marginBottom={24} />
+      <PageHeader title={t('transactions.title')} subtitle={t('transactions.subtitle')} marginBottom={24} />
 
       <FilterChips
         options={['all', 'buy', 'sell', 'mine_sell', 'expense', 'balance_adjust', 'write_off']}
         value={filterType}
         onChange={onFilterTypeChange}
-        labelMap={TX_LABEL}
+        labelMap={{ all: t('filter.all'), buy: t('txType.buy'), sell: t('txType.sell'), mine_sell: t('txType.mine_sell'), expense: t('txType.expense'), balance_adjust: t('txType.balance_adjust'), write_off: t('txType.write_off') }}
       />
 
-      <SectionCard title={`All Transactions${filterType !== 'all' ? ` · ${TX_LABEL[filterType]}` : ''} · ${filtered.length}`} headerRight={
+      <SectionCard title={`${t('transactions.allTransactions')}${filterType !== 'all' ? ` · ${t('txType.' + filterType)}` : ''} · ${filtered.length}`} headerRight={
         <button onClick={() => onNavigate('new-entry')} style={{
           padding: '6px 14px', borderRadius: 'var(--radius-sm)',
           background: 'var(--accent)', border: 'none', cursor: 'pointer',
@@ -888,11 +909,11 @@ export function TransactionsView({ filtered, filterType, onFilterTypeChange, onN
         }}
           onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--accent-dark)'; }}
           onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--accent)'; }}
-        >+ New Entry</button>
+        >+ {t('transactions.newEntry')}</button>
       }>
         {filtered.length === 0 ? (
-          <EmptyState icon="∅" title="No transactions found"
-            message={filterType === 'all' ? 'Record your first transaction to get started' : `No ${TX_LABEL[filterType]?.toLowerCase()} transactions yet`}
+          <EmptyState icon="∅" title={t('transactions.noTransactionsFound')}
+            message={filterType === 'all' ? t('transactions.recordFirst') : `${t('transactions.noTxType')} ${t('txType.' + filterType)?.toLowerCase()} ${t('transactions.yet')}`}
             messageStyle={{ fontSize: '0.82rem' }}
           />
         ) : (
@@ -923,21 +944,22 @@ interface PortfolioViewProps {
 }
 
 export function PortfolioView({ summary, totalCost, activePortfolio, getOreCostAnalysis, editOreId, editValue, onStartEdit, onConfirmEdit, onCancelEdit, onEditValueChange }: PortfolioViewProps): JSX.Element {
+  const { t } = useL();
   return (
     <PageShell>
-      <PageHeader title="Portfolio" subtitle="Your current ore holdings and cost basis" marginBottom={24} />
+      <PageHeader title={t('portfolio.title')} subtitle={t('portfolio.subtitle')} marginBottom={24} />
 
       <div style={{
         display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
         gap: 'var(--space-md)', marginBottom: 28,
       }}>
-        <SummaryCard label="Total Holdings" value={`${summary.totalHoldings} items`} sub="Across all ores" />
-        <SummaryCard label="Total Cost Basis" value={formatCurrencyFull(totalCost)} sub="Total amount spent" />
+        <SummaryCard label={t('portfolio.totalHoldings')} value={t('portfolio.totalHoldingsSub', { count: summary.totalHoldings })} sub={t('portfolio.totalHoldingsSubtitle')} />
+        <SummaryCard label={t('portfolio.totalCostBasis')} value={formatCurrencyFull(totalCost)} sub={t('portfolio.totalCostBasisSub')} />
       </div>
 
-      <SectionCard title="Holdings">
+      <SectionCard title={t('portfolio.holdings')}>
         {activePortfolio.length === 0 ? (
-          <EmptyState icon="∅" title="No holdings yet" message="Buy some ores to start building your portfolio" messageStyle={{ fontWeight: 520 }} />
+          <EmptyState icon="∅" title={t('portfolio.noHoldings')} message={t('portfolio.noHoldingsMsg')} messageStyle={{ fontWeight: 520 }} />
         ) : (
           <HoldingsTable
             portfolio={activePortfolio}
@@ -955,8 +977,8 @@ export function PortfolioView({ summary, totalCost, activePortfolio, getOreCostA
 
       {activePortfolio.length > 0 && (
         <div style={{ marginTop: 14, fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-          <div>Click a <strong>Qty</strong> to adjust your actual holdings (e.g. after losing ore).</div>
-          <div><strong>vs Latest</strong> compares your average cost to the most recent buy price.</div>
+          <div>{t('portfolio.clickHint')}</div>
+          <div><strong>{t('table.vsLatest')}</strong> {t('portfolio.vsHint')}</div>
         </div>
       )}
     </PageShell>
@@ -983,11 +1005,11 @@ interface TypeBtn {
   color: string;
 }
 
-const TYPE_BTNS: TypeBtn[] = [
-  { type: 'buy', icon: '↓', label: 'Buy', color: 'var(--green)' },
-  { type: 'sell', icon: '↑', label: 'Sell', color: 'var(--blue)' },
-  { type: 'expense', icon: '✕', label: 'Expense', color: 'var(--red)' },
-  { type: 'balance_adjust', icon: '⟳', label: 'Adjust', color: 'var(--accent)' },
+const TYPE_BTNS_BASE: TypeBtn[] = [
+  { type: 'buy', icon: '↓', label: '', color: 'var(--green)' },
+  { type: 'sell', icon: '↑', label: '', color: 'var(--blue)' },
+  { type: 'expense', icon: '✕', label: '', color: 'var(--red)' },
+  { type: 'balance_adjust', icon: '⟳', label: '', color: 'var(--accent)' },
 ];
 
 interface NewEntryViewProps {
@@ -1043,12 +1065,13 @@ export function NewEntryView({
   currentHolding, costAnalysis,
   onSubmit, currentCash, isEditing,
 }: NewEntryViewProps): JSX.Element {
+  const { t } = useL();
   return (
     <PageShell>
-      <PageHeader title={isEditing ? 'Edit Entry' : 'New Entry'} subtitle={isEditing ? 'Modify an existing transaction' : 'Record a new transaction or activity'} marginBottom={24} />
+      <PageHeader title={isEditing ? t('newEntry.editTitle') : t('newEntry.newTitle')} subtitle={isEditing ? t('newEntry.editSubtitle') : t('newEntry.newSubtitle')} marginBottom={24} />
 
       <div style={{ display: 'flex', gap: 6, marginBottom: 24, flexWrap: 'wrap' }}>
-        {TYPE_BTNS.map(btn => (
+        {TYPE_BTNS_BASE.map(btn => (
           <button key={btn.type} onClick={() => onTxTypeChange(btn.type)} style={{
             display: 'flex', alignItems: 'center', gap: '7px',
             padding: '8px 16px',
@@ -1062,14 +1085,14 @@ export function NewEntryView({
             fontFamily: 'inherit', transition: 'all var(--transition)',
           }}>
             <span style={{ fontSize: '0.9rem', lineHeight: 1 }}>{btn.icon}</span>
-            <span>{btn.label}</span>
+            <span>{t('newEntry.' + btn.type)}</span>
           </button>
         ))}
       </div>
 
-      <SectionCard title={TX_LABEL[txType] || 'Transaction'}>
+      <SectionCard title={t('txType.' + txType) || t('newEntry.transaction')}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <FormField label="Date" labelStyle={{ letterSpacing: '0.01em' }}>
+          <FormField label={t('newEntry.date')} labelStyle={{ letterSpacing: '0.01em' }}>
             <input type="date" value={date} onChange={e => onDateChange(e.target.value)} style={{
               ...INPUT_STYLE,
               color: 'var(--text)',
@@ -1083,7 +1106,7 @@ export function NewEntryView({
               <label style={{
                 display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)',
                 fontWeight: 530, marginBottom: 6,
-              }}>Source of Ore</label>
+              }}>{t('newEntry.sourceOfOre')}</label>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button onClick={() => onSaleSourceChange('portfolio')} style={{
                   flex: 1, padding: '10px 14px',
@@ -1095,8 +1118,8 @@ export function NewEntryView({
                   cursor: 'pointer', fontSize: '0.8rem', fontWeight: saleSource === 'portfolio' ? 600 : 400,
                   fontFamily: 'inherit', transition: 'all var(--transition)',
                 }}>
-                  <div style={{ fontWeight: 600 }}>Portfolio</div>
-                  <div style={{ fontSize: '0.7rem', opacity: 0.7, marginTop: 1 }}>Sell bought ores</div>
+                  <div style={{ fontWeight: 600 }}>{t('newEntry.portfolio')}</div>
+                  <div style={{ fontSize: '0.7rem', opacity: 0.7, marginTop: 1 }}>{t('newEntry.sellBoughtOres')}</div>
                 </button>
                 <button onClick={() => onSaleSourceChange('mined')} style={{
                   flex: 1, padding: 'var(--space-sm) var(--space-md)',
@@ -1107,8 +1130,8 @@ export function NewEntryView({
                   cursor: 'pointer', fontSize: '0.8rem', fontWeight: saleSource === 'mined' ? 600 : 400,
                   fontFamily: 'inherit', transition: 'all var(--transition)',
                 }}>
-                  <div style={{ fontWeight: 600 }}>Mined</div>
-                  <div style={{ fontSize: '0.7rem', opacity: 0.7, marginTop: 1 }}>Sell mined ores</div>
+                  <div style={{ fontWeight: 600 }}>{t('newEntry.mined')}</div>
+                  <div style={{ fontSize: '0.7rem', opacity: 0.7, marginTop: 1 }}>{t('newEntry.sellMinedOres')}</div>
                 </button>
               </div>
             </div>
@@ -1129,7 +1152,7 @@ export function NewEntryView({
           )}
 
           {(txType === 'buy' || txType === 'sell') && (
-            <FormField label="Quantity">
+            <FormField label={t('newEntry.quantity')}>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <input type="number" min="1" value={quantity} onChange={e => onQuantityChange(e.target.value)} placeholder="0"
                   style={{ ...INPUT_STYLE, flex: 1 }} />
@@ -1152,21 +1175,21 @@ export function NewEntryView({
                     background: 'var(--blue-bg)', cursor: 'pointer',
                     fontSize: '0.78rem', fontWeight: 550, color: 'var(--blue)',
                     fontFamily: 'inherit',
-                  }}>ALL</button>
+                  }}>{t('newEntry.all')}</button>
                 )}
               </div>
             </FormField>
           )}
 
           {(txType === 'buy' || txType === 'sell') && (
-            <FormField label={txType === 'buy' ? 'Total Price Paid' : 'Total Received'}>
+            <FormField label={txType === 'buy' ? t('newEntry.totalPricePaid') : t('newEntry.totalReceived')}>
               <input type="number" min="0" step="0.01" value={totalPrice} onChange={e => onTotalPriceChange(e.target.value)}
                 placeholder="0.00" style={INPUT_STYLE} />
               {avgUnitPrice !== null && (
                 <div style={{ marginTop: 6, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  Avg unit price: <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 550 }}>
+                  {t('newEntry.avgUnitPrice')}: <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 550 }}>
                     {formatCurrencyFull(avgUnitPrice)}
-                  </span> / unit
+                  </span> / {t('newEntry.unit')}
                 </div>
               )}
             </FormField>
@@ -1180,7 +1203,7 @@ export function NewEntryView({
               fontSize: '0.82rem',
               color: 'var(--text-secondary)',
             }}>
-              {txType === 'buy' ? 'Spent' : 'Income'}: <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 550, color: txType === 'buy' ? 'var(--red)' : 'var(--green)' }}>
+              {txType === 'buy' ? t('newEntry.spent') : t('newEntry.income')}: <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 550, color: txType === 'buy' ? 'var(--red)' : 'var(--green)' }}>
                 {txType === 'buy' ? '-' : '+'}{formatCurrencyFull(Math.abs(calculatedTotal))}
               </span>
             </div>
@@ -1194,7 +1217,7 @@ export function NewEntryView({
               fontSize: '0.82rem',
               color: saleSource === 'mined' ? 'var(--amber)' : 'var(--accent-dark)',
             }}>
-              {saleSource === 'mined' ? 'Mining Income' : 'Est. P&L'}: <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 550, color: estimatedProfit >= 0 ? 'var(--green)' : 'var(--red)' }}>
+              {saleSource === 'mined' ? t('newEntry.miningIncome') : t('newEntry.estPL')}: <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 550, color: estimatedProfit >= 0 ? 'var(--green)' : 'var(--red)' }}>
                 {estimatedProfit >= 0 ? '+' : ''}{formatCurrencyFull(estimatedProfit)}
                 {saleSource === 'portfolio' && currentHolding.avgCost > 0 && (() => {
                   const costBasis = parseFloat(quantity) * currentHolding.avgCost;
@@ -1206,13 +1229,13 @@ export function NewEntryView({
           )}
 
           {txType === 'expense' && (
-            <FormField label="Description">
-              <input type="text" value={description} onChange={e => onDescriptionChange(e.target.value)} placeholder="What did you buy?" style={INPUT_STYLE} />
+            <FormField label={t('newEntry.description')}>
+              <input type="text" value={description} onChange={e => onDescriptionChange(e.target.value)} placeholder={t('newEntry.whatDidYouBuy')} style={INPUT_STYLE} />
             </FormField>
           )}
 
           {txType === 'expense' && (
-            <FormField label="Amount Spent">
+            <FormField label={t('newEntry.amountSpent')}>
               <input type="number" min="0" step="0.01" value={unitPrice} onChange={e => onUnitPriceChange(e.target.value)} placeholder="0.00" style={INPUT_STYLE} />
             </FormField>
           )}
@@ -1226,21 +1249,21 @@ export function NewEntryView({
                 fontSize: '0.82rem', color: 'var(--text-secondary)',
                 marginBottom: 14,
               }}>
-                Current system balance: <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 550 }}>{formatCurrencyFull(currentCash)}</span>
+                {t('newEntry.currentSystemBalance')}: <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 550 }}>{formatCurrencyFull(currentCash)}</span>
               </div>
-              <FormField label="Actual Cash in Pocket">
-                <input type="number" step="0.01" value={newBalance} onChange={e => onNewBalanceChange(e.target.value)} placeholder="Enter actual cash amount" style={INPUT_STYLE} />
+              <FormField label={t('newEntry.actualCashInPocket')}>
+                <input type="number" step="0.01" value={newBalance} onChange={e => onNewBalanceChange(e.target.value)} placeholder={t('newEntry.enterActualCash')} style={INPUT_STYLE} />
               </FormField>
               {adjustmentDelta !== null && (
                 <div style={{ marginTop: 8, fontSize: '0.78rem', color: adjustmentDelta >= 0 ? 'var(--green)' : 'var(--red)' }}>
-                  Adjustment: {adjustmentDelta >= 0 ? '+' : ''}{formatCurrencyFull(adjustmentDelta)}
+                  {t('newEntry.adjustment')}: {adjustmentDelta >= 0 ? '+' : ''}{formatCurrencyFull(adjustmentDelta)}
                 </div>
               )}
             </div>
           )}
 
-          <FormField label={<span>Notes <span style={{ fontWeight: 380 }}>(optional)</span></span>}>
-            <input type="text" value={note} onChange={e => onNoteChange(e.target.value)} placeholder="Add a note..." style={INPUT_STYLE} />
+          <FormField label={<span>{t('newEntry.notes')} <span style={{ fontWeight: 380 }}>({t('newEntry.optional')})</span></span>}>
+            <input type="text" value={note} onChange={e => onNoteChange(e.target.value)} placeholder={t('newEntry.addNote')} style={INPUT_STYLE} />
           </FormField>
 
           {formError && (
@@ -1265,21 +1288,21 @@ export function NewEntryView({
             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--accent-dark)'; }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--accent)'; }}
           >
-            {isEditing ? 'Update' : 'Record'} {TX_LABEL[txType] || 'Transaction'}
+            {isEditing ? t('newEntry.update') : t('newEntry.record')} {t('txType.' + txType) || t('newEntry.transaction')}
           </button>
         </div>
       </SectionCard>
 
       <div style={{ marginTop: 24, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
-        <SectionCard title="Ore Reference">
+        <SectionCard title={t('newEntry.oreReference')}>
           <OreReference />
         </SectionCard>
-        <SectionCard title="Quick Tips">
+        <SectionCard title={t('newEntry.quickTips')}>
           <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.8 }}>
-            <div><span style={{ fontWeight: 620, color: 'var(--green)' }}>↓ Buy</span> — Buy ores for portfolio</div>
-            <div><span style={{ fontWeight: 620, color: 'var(--blue)' }}>↑ Sell</span> — Sell from portfolio or mined (use Mined source for mining income)</div>
-            <div><span style={{ fontWeight: 620, color: 'var(--red)' }}>✕ Expense</span> — Record spending</div>
-            <div><span style={{ fontWeight: 620, color: 'var(--accent)' }}>⟳ Adjust</span> — Calibrate cash</div>
+            <div><span style={{ fontWeight: 620, color: 'var(--green)' }}>↓ {t('newEntry.buy')}</span> — {t('newEntry.tipBuy')}</div>
+            <div><span style={{ fontWeight: 620, color: 'var(--blue)' }}>↑ {t('newEntry.sell')}</span> — {t('newEntry.tipSell')}</div>
+            <div><span style={{ fontWeight: 620, color: 'var(--red)' }}>✕ {t('newEntry.expense')}</span> — {t('newEntry.tipExpense')}</div>
+            <div><span style={{ fontWeight: 620, color: 'var(--accent)' }}>⟳ {t('newEntry.adjust')}</span> — {t('newEntry.tipAdjust')}</div>
           </div>
         </SectionCard>
       </div>

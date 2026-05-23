@@ -5,6 +5,7 @@ import { useLedger, NAV_ITEMS, ToastProvider, useToast } from './utils';
 import type { NavItem } from './utils';
 import type { TxType } from './data';
 import { Storage } from './storage';
+import { LanguageProvider, useL } from './i18n';
 import { Sidebar, TopBar } from './components';
 import { DashboardPage, TransactionsPage, PortfolioPage, AnalyticsPage, NewEntryPage } from './pages';
 
@@ -24,12 +25,17 @@ function App(): JSX.Element {
     catch { return 'dark'; }
   });
   const ledger = useLedger();
+  const { lang, t } = useL();
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try { localStorage.setItem('ore_ledger_theme', theme); }
     catch { /* ignore */ }
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+  }, [lang]);
 
   useEffect(() => {
     try { localStorage.setItem('ore_ledger_active_nav', activeNav); }
@@ -61,12 +67,12 @@ function App(): JSX.Element {
 
   const handleImport = useCallback((json: string) => {
     if (Storage.importData(json)) {
-      toast('Data imported successfully', 'success');
+      toast(t('toast.imported'), 'success');
       setTimeout(() => window.location.reload(), 800);
     } else {
-      toast('Invalid backup file — please select a valid Ore Ledger export', 'error');
+      toast(t('toast.invalidBackup'), 'error');
     }
-  }, [toast]);
+  }, [toast, t]);
 
   const handleEditTransaction = useCallback((txId: string) => {
     setEditTxId(txId);
@@ -75,16 +81,16 @@ function App(): JSX.Element {
   }, []);
 
   const handleClear = useCallback(() => {
-    if (window.confirm('Clear ALL data? This cannot be undone.')) {
+    if (window.confirm(t('confirm.clearAll'))) {
       Storage.clearAll();
       window.location.reload();
     }
-  }, []);
+  }, [t]);
 
   const pageTitle = useMemo(() => {
     const item = NAV_ITEMS.find((n: NavItem) => n.id === activeNav);
-    return item ? item.label : 'Dashboard';
-  }, [activeNav]);
+    return item ? t('nav.' + item.id) : t('nav.dashboard');
+  }, [activeNav, t]);
 
   const renderPage = (): JSX.Element => {
     switch (activeNav) {
@@ -120,7 +126,9 @@ function App(): JSX.Element {
 
 const root = createRoot(document.getElementById('root')!);
 root.render(
-  <ToastProvider>
-    <App />
-  </ToastProvider>
+  <LanguageProvider>
+    <ToastProvider>
+      <App />
+    </ToastProvider>
+  </LanguageProvider>
 );
